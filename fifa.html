@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA World Cup 2026 · Group Standings</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:       #020B18;
+    --navy-card:  #0D1F33;
+    --navy-row:   #0A1929;
+    --green:      #00A651;
+    --green-dim:  rgba(0,166,81,0.12);
+    --gold:       #C89B2A;
+    --white:      #F0F4F8;
+    --muted:      #8AA0B8;
+    --qualify3:   rgba(255,200,50,0.08);
+    --border:     rgba(255,255,255,0.07);
+  }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(180deg, #030F20 0%, var(--navy) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 24px 24px;
+    text-align: center;
+    position: relative;
+  }
+
+  .trophy { font-size: 2rem; display: block; margin-bottom: 8px; }
+
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    letter-spacing: 0.06em;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  header h1 span { color: var(--gold); }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,166,81,0.15);
+    border: 1px solid var(--green);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--green);
+    text-transform: uppercase;
+  }
+
+  .live-dot {
+    width: 7px; height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .date-tag {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 14px 24px;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .dot-green  { background: var(--green); }
+  .dot-gold   { background: var(--gold); }
+  .dot-muted  { background: #2A3F55; }
+
+  /* ── GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: 32px auto 0;
+    padding: 0 20px;
+  }
+
+  /* ── GROUP CARD ── */
+  .card {
+    background: var(--navy-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .group-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.35rem;
+    letter-spacing: 0.1em;
+    color: var(--white);
+  }
+
+  .group-label span { color: var(--green); }
+
+  .matchday-tag {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ── TABLE ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    background: rgba(255,255,255,0.04);
+  }
+
+  thead th {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 7px 6px;
+    text-align: center;
+  }
+
+  thead th.team-col { text-align: left; padding-left: 14px; }
+
+  tbody tr {
+    border-top: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+  tbody tr.qualify {
+    background: var(--green-dim);
+  }
+
+  tbody tr.qualify:hover { background: rgba(0,166,81,0.18); }
+
+  tbody tr.possible {
+    background: var(--qualify3);
+  }
+
+  td {
+    padding: 9px 6px;
+    font-size: 0.82rem;
+    text-align: center;
+    color: #C8D8E8;
+  }
+
+  td.pos {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+    width: 28px;
+  }
+
+  td.team-name {
+    text-align: left;
+    padding-left: 10px;
+    font-weight: 600;
+    color: var(--white);
+    font-size: 0.85rem;
+  }
+
+  .qualify td.team-name { color: #fff; }
+
+  td.pts {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--white);
+    width: 34px;
+  }
+
+  .qualify td.pts { color: var(--green); }
+
+  td.gd {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  td.gd.pos-gd { color: var(--green); }
+  td.gd.neg-gd { color: #E05A5A; }
+
+  /* Qualify indicator */
+  .qual-bar {
+    width: 3px;
+    height: 100%;
+    position: absolute;
+    left: 0; top: 0;
+  }
+
+  td.rank-indicator {
+    position: relative;
+    padding-left: 10px;
+    width: 28px;
+  }
+
+  .rank-pip {
+    display: inline-block;
+    width: 3px;
+    height: 18px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .pip-green { background: var(--green); }
+  .pip-gold  { background: var(--gold); }
+  .pip-none  { background: transparent; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 40px 20px 0;
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; padding: 0 12px; gap: 14px; }
+    header { padding: 20px 16px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="trophy">🏆</span>
+  <h1>FIFA World Cup <span>2026</span></h1>
+  <div class="header-meta">
+    <span class="live-badge"><span class="live-dot"></span>Group Stage</span>
+    <span class="date-tag">Updated · June 19, 2026 · Matchday 2 in progress</span>
+  </div>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot dot-green"></div>Advance to Round of 32 (Top 2)</div>
+  <div class="legend-item"><div class="legend-dot dot-gold"></div>Possible advancement (Best 3rd)</div>
+  <div class="legend-item"><div class="legend-dot dot-muted"></div>Eliminated</div>
+</div>
+
+<div class="grid" id="groups"></div>
+
+<footer>
+  Data sourced from FIFA · Canada 2026 / Mexico 2026 / USA 2026 · All times PT
+</footer>
+
+<script>
+const groups = [
+  {
+    letter: "A", matchday: 2,
+    teams: [
+      { name: "Mexico",       gp:2, w:2, d:0, l:0, gf:3, ga:0, pts:6 },
+      { name: "South Korea",  gp:2, w:1, d:0, l:1, gf:2, ga:2, pts:3 },
+      { name: "Czechia",      gp:2, w:0, d:1, l:1, gf:2, ga:3, pts:1 },
+      { name: "South Africa", gp:2, w:0, d:1, l:1, gf:1, ga:3, pts:1 },
+    ]
+  },
+  {
+    letter: "B", matchday: 2,
+    teams: [
+      { name: "Canada",               gp:2, w:1, d:1, l:0, gf:7, ga:1, pts:4 },
+      { name: "Switzerland",          gp:2, w:1, d:1, l:0, gf:5, ga:2, pts:4 },
+      { name: "Bosnia & Herzegovina", gp:2, w:0, d:1, l:1, gf:2, ga:5, pts:1 },
+      { name: "Qatar",                gp:2, w:0, d:1, l:1, gf:1, ga:7, pts:0 },
+    ]
+  },
+  {
+    letter: "C", matchday: 1,
+    teams: [
+      { name: "Scotland", gp:1, w:1, d:0, l:0, gf:1, ga:0, pts:3 },
+      { name: "Brazil",   gp:1, w:0, d:1, l:0, gf:1, ga:1, pts:1 },
+      { name: "Morocco",  gp:1, w:0, d:1, l:0, gf:1, ga:1, pts:1 },
+      { name: "Haiti",    gp:1, w:0, d:0, l:1, gf:0, ga:1, pts:0 },
+    ]
+  },
+  {
+    letter: "D", matchday: 1,
+    teams: [
+      { name: "United States", gp:1, w:1, d:0, l:0, gf:4, ga:1, pts:3 },
+      { name: "Australia",     gp:1, w:1, d:0, l:0, gf:2, ga:0, pts:3 },
+      { name: "Turkey",        gp:1, w:0, d:0, l:1, gf:0, ga:2, pts:0 },
+      { name: "Paraguay",      gp:1, w:0, d:0, l:1, gf:1, ga:4, pts:0 },
+    ]
+  },
+  {
+    letter: "E", matchday: 1,
+    teams: [
+      { name: "Germany",     gp:1, w:1, d:0, l:0, gf:7, ga:1, pts:3 },
+      { name: "Ivory Coast", gp:1, w:1, d:0, l:0, gf:1, ga:0, pts:3 },
+      { name: "Ecuador",     gp:1, w:0, d:0, l:1, gf:0, ga:1, pts:0 },
+      { name: "Curaçao",     gp:1, w:0, d:0, l:1, gf:1, ga:7, pts:0 },
+    ]
+  },
+  {
+    letter: "F", matchday: 1,
+    teams: [
+      { name: "Sweden",      gp:1, w:1, d:0, l:0, gf:5, ga:1, pts:3 },
+      { name: "Netherlands", gp:1, w:0, d:1, l:0, gf:2, ga:2, pts:1 },
+      { name: "Japan",       gp:1, w:0, d:1, l:0, gf:2, ga:2, pts:1 },
+      { name: "Tunisia",     gp:1, w:0, d:0, l:1, gf:1, ga:5, pts:0 },
+    ]
+  },
+  {
+    letter: "G", matchday: 1,
+    teams: [
+      { name: "Belgium",     gp:1, w:0, d:1, l:0, gf:1, ga:1, pts:1 },
+      { name: "Egypt",       gp:1, w:0, d:1, l:0, gf:1, ga:1, pts:1 },
+      { name: "Iran",        gp:1, w:0, d:1, l:0, gf:2, ga:2, pts:1 },
+      { name: "New Zealand", gp:1, w:0, d:1, l:0, gf:2, ga:2, pts:1 },
+    ]
+  },
+  {
+    letter: "H", matchday: 1,
+    teams: [
+      { name: "Spain",        gp:1, w:0, d:1, l:0, gf:0, ga:0, pts:1 },
+      { name: "Cape Verde",   gp:1, w:0, d:1, l:0, gf:0, ga:0, pts:1 },
+      { name: "Saudi Arabia", gp:1, w:0, d:1, l:0, gf:1, ga:1, pts:1 },
+      { name: "Uruguay",      gp:1, w:0, d:1, l:0, gf:1, ga:1, pts:1 },
+    ]
+  },
+  {
+    letter: "I", matchday: 1,
+    teams: [
+      { name: "Norway",  gp:1, w:1, d:0, l:0, gf:4, ga:1, pts:3 },
+      { name: "France",  gp:1, w:1, d:0, l:0, gf:3, ga:1, pts:3 },
+      { name: "Senegal", gp:1, w:0, d:0, l:1, gf:1, ga:3, pts:0 },
+      { name: "Iraq",    gp:1, w:0, d:0, l:1, gf:1, ga:4, pts:0 },
+    ]
+  },
+  {
+    letter: "J", matchday: 1,
+    teams: [
+      { name: "Argentina", gp:1, w:1, d:0, l:0, gf:3, ga:0, pts:3 },
+      { name: "Austria",   gp:1, w:1, d:0, l:0, gf:3, ga:1, pts:3 },
+      { name: "Algeria",   gp:1, w:0, d:0, l:1, gf:0, ga:3, pts:0 },
+      { name: "Jordan",    gp:1, w:0, d:0, l:1, gf:1, ga:3, pts:0 },
+    ]
+  },
+  {
+    letter: "K", matchday: 1,
+    teams: [
+      { name: "Colombia",   gp:1, w:1, d:0, l:0, gf:3, ga:1, pts:3 },
+      { name: "Portugal",   gp:1, w:0, d:1, l:0, gf:1, ga:1, pts:1 },
+      { name: "DR Congo",   gp:1, w:0, d:1, l:0, gf:1, ga:1, pts:1 },
+      { name: "Uzbekistan", gp:1, w:0, d:0, l:1, gf:1, ga:3, pts:0 },
+    ]
+  },
+  {
+    letter: "L", matchday: 1,
+    teams: [
+      { name: "England", gp:1, w:1, d:0, l:0, gf:4, ga:2, pts:3 },
+      { name: "Ghana",   gp:1, w:1, d:0, l:0, gf:1, ga:0, pts:3 },
+      { name: "Croatia", gp:1, w:0, d:0, l:1, gf:2, ga:4, pts:0 },
+      { name: "Panama",  gp:1, w:0, d:0, l:1, gf:0, ga:1, pts:0 },
+    ]
+  },
+];
+
+function gdClass(gd) {
+  if (gd > 0) return 'pos-gd';
+  if (gd < 0) return 'neg-gd';
+  return '';
+}
+
+function gdStr(gd) {
+  if (gd > 0) return '+' + gd;
+  return String(gd);
+}
+
+function buildCard(group) {
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  card.innerHTML = `
+    <div class="card-header">
+      <div class="group-label">GROUP <span>${group.letter}</span></div>
+      <div class="matchday-tag">Matchday ${group.matchday}</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th class="team-col" colspan="2">Team</th>
+          <th>GP</th>
+          <th>W</th>
+          <th>D</th>
+          <th>L</th>
+          <th>GF</th>
+          <th>GA</th>
+          <th>GD</th>
+          <th>PTS</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${group.teams.map((t, i) => {
+          const gd = t.gf - t.ga;
+          const rowClass = i < 2 ? 'qualify' : i === 2 ? 'possible' : '';
+          const pip = i < 2 ? 'pip-green' : i === 2 ? 'pip-gold' : 'pip-none';
+          return `
+          <tr class="${rowClass}">
+            <td class="pos"><span class="rank-pip ${pip}"></span>${i+1}</td>
+            <td class="team-name">${t.name}</td>
+            <td>${t.gp}</td>
+            <td>${t.w}</td>
+            <td>${t.d}</td>
+            <td>${t.l}</td>
+            <td>${t.gf}</td>
+            <td>${t.ga}</td>
+            <td class="gd ${gdClass(gd)}">${gdStr(gd)}</td>
+            <td class="pts">${t.pts}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+  return card;
+}
+
+const container = document.getElementById('groups');
+groups.forEach(g => container.appendChild(buildCard(g)));
+</script>
+</body>
+</html>
